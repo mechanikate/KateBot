@@ -98,7 +98,7 @@ class Logging(commands.Cog):
             return
         deletion_log_channel = await self.bot.fetch_channel(log_channel_id)
         embed = discord.Embed(color=0xaa0000) # set up embed with red color
-        embed.set_author(name="Message deletion from OP "+message.author.name, icon_url=message.author.avatar.url) # Set pfp icon for OP of message
+        embed.set_author(name=f"Message deletion from OP {message.author.name} in #{message.channel.name}", icon_url=message.author.avatar.url) # Set pfp icon for OP of message
         embed.add_field(name="", value=message.content+"\n\n[**Click to jump to message!**]("+message.jump_url+")")
         embed.timestamp = datetime.datetime.now(datetime.UTC)
         await deletion_log_channel.send(embed=embed)
@@ -110,7 +110,7 @@ class Logging(commands.Cog):
             return 
         deletion_log_channel = await self.bot.fetch_channel(log_channel_id)
         embed = discord.Embed(color=0xaaaa00) # set up embed with yellow color
-        embed.set_author(name="Message revision by "+message.author.name, icon_url=message.author.avatar.url)
+        embed.set_author(name=f"Message revision by {message.author.name} in #{message.channel.name}", icon_url=message.author.avatar.url)
         embed.add_field(name="", value="**Before**\n"+fix_tags(message.content)+"\n\n**After**\n"+fix_tags(after.content)+"\n\n[**Click to jump to message!**]("+message.jump_url+")")
         embed.timestamp = datetime.datetime.now(datetime.UTC)
         await deletion_log_channel.send(embed=embed)
