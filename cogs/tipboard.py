@@ -23,6 +23,8 @@ class Tipboard(commands.Cog):
     async def on_reaction_add(self, reaction, user):
         message = reaction.message
         tips_json_path = f"{TIPS_PATH}/{message.guild.id}.json"
+        if message.guild.id not in tipboard_config:
+            return
         tipboard_config_entry = tipboard_config[message.guild.id]
         with open(tips_json_path, "r") as f:
             if(str(message.id) in json.load(f).keys()):
