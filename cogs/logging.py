@@ -133,6 +133,36 @@ class Logging(commands.Cog):
         embed.timestamp = datetime.datetime.now(datetime.UTC)
         await log_channel.send(embed=embed)
 
+    @commands.Cog.listener()
+    async def on_member_update(self, before, after):
+        storage = self.bot.get_cog("LoggerStorage")
+        log_channel_id = storage.get_server_log_channel(after.guild.id)
+        if(storage.is_do_not_track_member(after.guild.id, after.id) or storage.get_server_log_channel(after.guild.id) == -1):
+            return
+        log_channel = await self.bot.fetch_channel(log_channel_id)
+        xored_roles = set(before.roles).symmetric_difference(set(after.roles))
+
+        added_roles = []
+        removed_roles = []
+        for role in xored_roles:
+            if role in before.roles:
+                removed_roles.append(role)
+            else:
+                added_roles.append(role)
+        added_roles_label = ", ".join([r.mention for r in added_roles])
+        removed_roles_label = ", ".join([r.mention for r in removed_roles])
+
+        embed = discord.Embed(color=0x66bbcc)
+        embed.set_author(name=f"Member update by {after.name}", icon_url=after.avatar.url)
+        print(before.nick, after.nick)
+        if before.nick != after.nick:
+            embed.add_field(name="Nickname change", value=f"**Before**\n`{before.nick}`\n\n**After**\n`{after.nick}`")
+        if len(added_roles) > 0:
+            embed.add_field(name="Added roles", value=added_roles_label, inline=False)
+        if len(removed_roles) > 0:
+            embed.add_field(name="Removed roles", value=removed_roles_label, inline=False)
+        embed.timestamp = datetime.datetime.now(datetime.UTC)
+        await log_channel.send("", allowed_mentions=discord.AllowedMentions.none(), embed=embed)
 
     @commands.Cog.listener()
     async def on_invite_delete(self, invite):

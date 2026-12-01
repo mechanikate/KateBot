@@ -43,5 +43,6 @@ class KateBot(commands.Bot):
 
 intents = discord.Intents.default()
 intents.message_content = True
+intents.members = True
 
 KateBot("cogs/", command_prefix="kb!", intents = intents).run(os.environ["BOT_SECRET"])
