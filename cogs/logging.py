@@ -154,15 +154,19 @@ class Logging(commands.Cog):
 
         embed = discord.Embed(color=0x66bbcc)
         embed.set_author(name=f"Member update by {after.name}", icon_url=after.avatar.url)
-        print(before.nick, after.nick)
+        changes = 0
         if before.nick != after.nick:
             embed.add_field(name="Nickname change", value=f"**Before**\n`{before.nick}`\n\n**After**\n`{after.nick}`")
+            changes += 1
         if len(added_roles) > 0:
             embed.add_field(name="Added roles", value=added_roles_label, inline=False)
+            changes += 1
         if len(removed_roles) > 0:
             embed.add_field(name="Removed roles", value=removed_roles_label, inline=False)
+            changes += 1
         embed.timestamp = datetime.datetime.now(datetime.UTC)
-        await log_channel.send("", allowed_mentions=discord.AllowedMentions.none(), embed=embed)
+        if changes > 0:
+            await log_channel.send("", allowed_mentions=discord.AllowedMentions.none(), embed=embed)
 
     @commands.Cog.listener()
     async def on_invite_delete(self, invite):
