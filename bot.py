@@ -11,7 +11,7 @@ class KateBot(commands.Bot):
 
     async def _load_extensions(self):
         printt("loading exts...", pretext=PRETEXTS["start"])
-        for file in self.ext_dir.rglob("*.py"):
+        for file in sorted(self.ext_dir.rglob("*.py")):
             if file.stem.startswith("_"):
                 continue
             try:

@@ -1,9 +1,10 @@
 import discord, datetime, json, re
 
+from cogs.config import Scs, ScsRP, Rcs, RcsRP
 from discord import app_commands
 from discord.ext import commands
 
-LOG_DATA_PATH = "/home/kate/bots/katebot-2.0/"
+LOG_DATA_PATH = RcsRP("logging_path")
 MESSAGE_LOG_BACKUP_CHANNEL_ID = 1410220669773287486 # channel to backup message log deletions
 
 
@@ -18,14 +19,14 @@ class LoggerStorage(commands.Cog):
         self.retrieve()
 
     def store(self):
-        with open(f"{LOG_DATA_PATH}/logging.json", "w+") as f:
+        with open(LOG_DATA_PATH, "w+") as f:
             json.dump({
                 "do_not_track": self.DO_NOT_TRACK_IDS,
                 "tracking_servers": self.TRACKING_SERVERS
             }, f)
     def retrieve(self):
         try:
-            with open(f"{LOG_DATA_PATH}/logging.json", "r") as f:
+            with open(LOG_DATA_PATH, "r") as f:
                 dat = json.load(f)
                 self.DO_NOT_TRACK_IDS, self.TRACKING_SERVERS = dat["do_not_track"], dat["tracking_servers"]
         except:

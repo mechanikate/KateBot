@@ -1,5 +1,6 @@
 import discord, json, random, re
 
+from cogs.config import Scs, ScsRP, Rcs, RcsRP
 from discord import app_commands
 from discord.ext import commands
 # KateBot's emojis for the consuls (originally from Queen/consul.p's server)
@@ -89,7 +90,7 @@ There is a comment on a video titled "Bernie Sanders 8 1/2 hour Filibuster but i
 > Fuck I'm gunna smoke the fattest blunt and fall asleep to this, hope I find a new timeline.
 Godspeed, lucienlachance9294."""
 ]
-FUN_PATH = "/home/kate/bots/katebot-2.0/"
+FUN_PATH = RcsRP("fun_path")
 BLACKLISTED_USERS = [1024300377761386526]
 UNBANNABLE_USERS = [292043731237076992, 466670325317238784, 1325537288662286477]
 class FunStorage(commands.Cog):
@@ -99,14 +100,14 @@ class FunStorage(commands.Cog):
     def retrieve_data(self):
         data = {"tails": 0, "total": 0}
         try:
-            with open(f"{FUN_PATH}/fun.json", "r") as f:
+            with open(FUN_PATH, "r") as f:
                 data = json.load(f)
         except json.JSONDecodeError, FileNotFoundError:
             self.save_data(data)
         return data
 
     def save_data(self, data):
-        with open(f"{FUN_PATH}/fun.json", "w+") as f:
+        with open(FUN_PATH, "w+") as f:
             json.dump(data, f)
 
 

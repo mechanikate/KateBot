@@ -1,11 +1,11 @@
 import datetime, json
 from datetime import datetime as dtdt
 
+from cogs.config import Scs, ScsRP, Rcs, RcsRP 
 from discord import app_commands
 from discord.ext import commands, tasks
 
-REMINDER_PATH = "/home/kate/bots/katebot-2.0/"
-
+REMINDER_PATH = RcsRP("reminder_path") 
 intervals = {}
 
 fix_empty_arr = lambda arr: arr if len(list(arr)) > 0 else [0]
@@ -16,13 +16,13 @@ class ReminderStorage(commands.Cog):
 
     def store_reminders(self):
         global intervals
-        with open(f"{REMINDER_PATH}/reminders.json", "w+") as f:
+        with open(REMINDER_PATH, "w+") as f:
             json.dump(intervals, f)
 
     def retrieve_reminders(self):
         global intervals
         try:
-            with open(f"{REMINDER_PATH}/reminders.json", "r") as f:
+            with open(REMINDER_PATH, "r") as f:
                 intervals = json.load(f)
         except:
             pass

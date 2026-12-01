@@ -1,9 +1,10 @@
-import asyncio, discord, json, math, random
+import asyncio, discord, json, math, random, logging
 
+from cogs.config import Scs, ScsRP, Rcs, RcsRP
 from discord import app_commands
 from discord.ext import commands
 
-ECON_PATH = "/home/kate/bots/katebot-2.0/econ/"
+ECON_PATH=RcsRP("economy_path")
 
 format_balance = lambda balance: "${balance:.2f}".format(balance=balance)
 

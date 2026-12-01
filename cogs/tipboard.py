@@ -1,10 +1,11 @@
 import discord, json, random, re
 
+from cogs.config import Scs, ScsRP, Rcs, RcsRP 
 from discord import app_commands
 from discord.ext import commands
 from discord.utils import get as get_reactions
 
-TIPS_PATH = "/home/kate/bots/katebot-2.0/tips/"
+TIPS_PATH = RcsRP("tips_path") 
 tipboard_config = {
     1084421458819829841: {
         "required_reacts": 3,
