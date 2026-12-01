@@ -88,14 +88,15 @@ class Logging(commands.Cog):
         should_skip = should_skip or (storage.get_server_log_channel(message.guild.id) == -1)
         return should_skip
 
-    async def message_deletion(self, message=None, after=None): # message deletion event
+    @commands.Cog.listener()
+    async def on_message_delete(self, message): # When message in deleted
         storage = self.bot.get_cog("LoggerStorage")
         log_channel_id = storage.get_server_log_channel(message.guild.id)
         if(message.author.id == self.bot.user.id and message.channel.id == log_channel_id):
             channel = await self.bot.fetch_channel(MESSAGE_LOG_BACKUP_CHANNEL_ID)
             await channel.send(embed=message.embeds[0])
             return
-        if(self.should_skip_log(message,after)):
+        if(self.should_skip_log(message)):
             return
         deletion_log_channel = await self.bot.fetch_channel(log_channel_id)
         embed = discord.Embed(color=0xaa0000) # set up embed with red color
@@ -104,7 +105,8 @@ class Logging(commands.Cog):
         embed.timestamp = datetime.datetime.now(datetime.UTC)
         await deletion_log_channel.send(embed=embed)
 
-    async def message_edit(self, message=None, after=None): # message edit event
+    @commands.Cog.listener()
+    async def on_message_edit(self, message, after):
         storage = self.bot.get_cog("LoggerStorage")
         log_channel_id = storage.get_server_log_channel(message.guild.id)
         if(remove_spoilers(message.content) == remove_spoilers(after.content) or self.should_skip_log(message,after)): # sometimes the bot bugs and detects edits when there are none, so we check here
@@ -115,6 +117,36 @@ class Logging(commands.Cog):
         embed.add_field(name="", value="**Before**\n"+fix_tags(message.content)+"\n\n**After**\n"+fix_tags(after.content)+"\n\n[**Click to jump to message!**]("+message.jump_url+")")
         embed.timestamp = datetime.datetime.now(datetime.UTC)
         await deletion_log_channel.send(embed=embed)
+
+    @commands.Cog.listener()
+    async def on_invite_create(self, invite):
+        storage = self.bot.get_cog("LoggerStorage")
+        log_channel_id = storage.get_server_log_channel(invite.guild.id)
+        if(storage.is_do_not_track_member(invite.guild.id, invite.inviter.id) or storage.get_server_log_channel(invite.guild.id) == -1):
+            return
+        log_channel = await self.bot.fetch_channel(log_channel_id)
+        embed = discord.Embed(color=0x66bbcc) # set up embed with cyan-ish color
+        embed.set_author(name=f"Invite created by {invite.inviter.name} in #{invite.channel.name}", icon_url=invite.inviter.avatar.url) # Set pfp icon to the inviter
+        embed.add_field(name="URL", value=f"`{invite.url}`", inline=False)
+        embed.add_field(name="Max uses", value=f"`{"∞" if invite.max_uses == 0 else invite.max_uses}`", inline=False)
+        embed.add_field(name="Max age (seconds)", value=f"`{"∞" if invite.max_age == 0 else invite.max_age}`", inline=False)
+        embed.timestamp = datetime.datetime.now(datetime.UTC)
+        await log_channel.send(embed=embed)
+
+
+    @commands.Cog.listener()
+    async def on_invite_delete(self, invite):
+        storage = self.bot.get_cog("LoggerStorage")
+        log_channel_id = storage.get_server_log_channel(invite.guild.id)
+        if(storage.get_server_log_channel(invite.guild.id) == -1):
+            return
+        log_channel = await self.bot.fetch_channel(log_channel_id)
+        embed = discord.Embed(color=0x66bbcc) # set up embed with cyan-ish color
+        embed.set_author(name=f"Invite deleted") 
+        embed.add_field(name="URL", value=f"`{invite.url}`", inline=False)
+        embed.timestamp = datetime.datetime.now(datetime.UTC)
+        await log_channel.send(embed=embed)
+
 
     @logging_group.command( # add channel to logging
         name="setchannel",
@@ -159,13 +191,7 @@ class Logging(commands.Cog):
         storage = self.bot.get_cog("LoggerStorage")
         storage.remove_do_not_track_member(interaction.guild.id, user.id)
         await interaction.response.send_message("Success!", ephemeral=True)
-    @commands.Cog.listener()
-    async def on_message_delete(self, message):
-        await self.message_deletion(message)
 
-    @commands.Cog.listener()
-    async def on_message_edit(self, before, after):
-        await self.message_edit(before, after)
 
 async def setup(bot):
     await bot.add_cog(LoggerStorage(bot))
